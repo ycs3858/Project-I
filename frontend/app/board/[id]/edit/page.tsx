@@ -37,7 +37,6 @@ export default function BoardEditPage() {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
 
-
     // 로그인 확인 및 기존 게시글 조회
     useEffect(() => {
         const fetchData = async () => {

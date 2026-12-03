@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
+import Header from "@/components/Header";
+
 export default function BoardWritePage() {
     const router = useRouter();
 
@@ -151,42 +153,7 @@ export default function BoardWritePage() {
         <main className = "min-h-screen bg-gray-100">
 
             {/* 상단 헤더 */}
-            <header className = "flex h-20 items-center justify-between border-b bg-white px-8">
-
-                <h1
-                    className = "cursor-pointer text-3xl font-bold tracking-tight text-blue-600"
-                    onClick={() => router.push("/home")}
-                >
-                    PROJECT-I
-                </h1>
-
-
-                {/* 사용자 영역 */}
-                <div className = "flex items-center gap-4">
-                    <span className = "text-lg font-semibold text-gray-700">
-                        {username}님
-                    </span>
-                    
-                    {/* 프로필 버튼 */}
-                    <button
-                        type = "button"
-                        className = "flex h-11 w-11 items-center justify-center rounded-full bg-gray-200 text-xl text-gray-600 hover:bg-gray-300"
-                    >
-                        👤
-                    </button>
-
-                    {/* 로그아웃 버튼 */}
-                    <button
-                        type = "button"
-                        className = "flex h-11 w-11 items-center justify-center rounded-full bg-gray-200 text-xl text-gray-600 hover:bg-gray-300"
-                        onClick={handleLogout}
-                    >
-                        🚪
-                    </button>
-
-                </div>
-
-            </header>
+            <Header username = {username}/>
 
             {/* 메뉴바 */}
             <nav className = "border-b bg-white px-8">

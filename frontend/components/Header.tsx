@@ -39,6 +39,7 @@ export default function Header({username} : HeaderProps) {
                 <button
                     type = "button"
                     className = "flex h-11 w-11 items-center justify-center rounded-full bg-gray-200 text-xl text-gray-600 hover:bg-gray-300"
+                    onClick={() => router.replace("/mypage")}
                 >
                     👤
                 </button>
