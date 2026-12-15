@@ -94,6 +94,77 @@ export default function MyPage() {
     }, [router]);
 
 
+    // 비밀번호 변경
+    const handleChangePassword = async () => {
+
+        // 입력값 확인
+        if (!currentPassword || !newPassword || !confirmPassword){
+            alert("모든 비밀번호를 입력해주세요.");
+            return;
+        }
+
+        // 새 비밀번호 일치 여부 확인
+        if (newPassword !== confirmPassword) {
+            alert("새 비밀번호가 일치하지 않습니다.");
+            return;
+        }
+
+        // 백엔드 API 호출
+        const accessToken = localStorage.getItem("accessToken");
+
+        if (!accessToken) {
+            router.replace("/login");
+            return;
+        }
+
+        try {
+            const response = await fetch("http://localhost:3001/auth/change-password",{
+                method : "PATCH",
+                headers : {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${accessToken}`,
+                },
+                
+                body : JSON.stringify({
+                    currentPassword,
+                    newPassword,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+                localStorage.removeItem("accessToken");
+                router.replace("/login");
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof data.message === "string" ? data.message : "비밀번호 변경에 실패했습니다."
+                );
+            }
+
+            alert("비밀번호가 변경되었습니다.");
+
+            // 입력값 초기화
+            setCurrentPassword("");
+            setNewPassword("");
+            setConfirmPassword("");
+
+            // 팝업 닫기
+            setIsPasswordModalOpen(false);
+
+        } catch (error) {
+            console.error(error);
+
+            alert (
+                error instanceof Error ? error.message : "비밀번호 변경 중 오류가 발생 했습니다."
+            );
+        }
+    };
+
+
     // 인증 확인
     if (loading) {
         return (
@@ -101,6 +172,17 @@ export default function MyPage() {
                 <h1 className = "mb-6 text-center text-2xl font-bold">
                     로그인 확인 중...
                 </h1>
+            </main>
+        );
+    }
+
+    // 사용자 정보가 없는 경우
+    if (!user) {
+        return (
+            <main className = "min-h-screen flex items-center justify-center bg-gray-100">
+                <p className = "text-red-500">
+                    {error || "사용자 정보를 확인할 수 없습니다."}
+                </p>
             </main>
         );
     }
@@ -346,8 +428,8 @@ export default function MyPage() {
 
                             <button
                                 type = "button"
-                                disabled
-                                className = "rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white opacity-50"
+                                onClick={handleChangePassword}
+                                className = "rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 transition-colors"
                             >
                                 변경하기
                             </button>

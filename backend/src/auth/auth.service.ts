@@ -6,6 +6,8 @@ import { LoginAuthDto } from './dto/login-auth.dto';
 import { JwtService } from '@nestjs/jwt';
 import { ConflictException } from "@nestjs/common";
 import { Prisma } from "../../generated/prisma/client";
+import { BadRequestException } from '@nestjs/common';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 
 @Injectable()
@@ -93,5 +95,65 @@ export class AuthService {
       accessToken,
     };
     
+  }
+
+
+  // 비밀번호 변경
+  async changePassword (userId : number, changePasswordDto : ChangePasswordDto,) {
+    // DTO 에서 PW 추출
+    const { currentPassword, newPassword} = changePasswordDto;
+
+    // DB에서 사용자 조회
+    const user = await this.prisma.user.findUnique({
+      where : {
+        id : userId,
+      },
+    });
+
+    // 사용자가 존재하지 않는 경우
+    if(!user) {
+      throw new UnauthorizedException("사용자를 찾을 수 없습니다.",);
+    }
+
+    // 기존 비밀번호 확인
+    const isPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.password,
+    );
+
+    // 기존 비밀번호가 다른 경우
+    if (!isPasswordValid) {
+      throw new BadRequestException("현재 비밀번호가 올바르지 않습니다.");
+    }
+
+
+    // new pw와 기존 pw 비교
+    const isSamePassword = await bcrypt.compare(
+      newPassword,
+      user.password,
+    );
+
+    if (isSamePassword) {
+      throw new BadRequestException("기존 비밀번호와 동일합니다.");
+    }
+
+    // 새 비밀번호 암호화
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // DB에 새 비밀번호 저장
+    await this.prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data : {
+        password : hashedPassword,
+      },
+    });
+
+    // 변경 성공 결과 반환
+    return {
+      message : "비밀번호가 변경되었습니다.",
+    };
+
   }
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 
 type MenuBarProps = {
-    activePage : "home" | "board";
+    activePage? : "home" | "board";
 };
 
 export default function MenuBar ({activePage} : MenuBarProps) {

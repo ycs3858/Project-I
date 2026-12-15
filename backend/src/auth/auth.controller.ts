@@ -1,8 +1,9 @@
-import { Controller, Post, Body, Get, Request, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Request, UseGuards, Patch } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 
 
@@ -30,4 +31,19 @@ export class AuthController {
   me(@Request() req) {
     return req.user;
   }
+
+  // PW 변경
+  @Patch('change-password')
+  @UseGuards(JwtAuthGuard)
+  changePassword(
+    @Request() req,
+    @Body() changePasswordDto : ChangePasswordDto
+  ) {
+    return this.authService.changePassword(
+      req.user.sub,
+      changePasswordDto
+    );
+  }
+
+
 }
