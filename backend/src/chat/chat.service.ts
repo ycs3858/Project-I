@@ -31,4 +31,34 @@ export class ChatService {
         return conversation;
     }
 
+
+    // 내 채팅방 목록 조회
+    async getConversations(userId: number) {
+
+        // 로그인한 사용자의 채팅방 조회
+        const conversations = await this.prisma.conversation.findMany({
+            where: {
+                userId,
+            },
+
+            // 최근 수정한 채팅방부터 조회
+            orderBy: {
+                updatedAt: 'desc',
+            },
+
+            // 필요한 정보만 반환
+            select: {
+                id: true,
+                title: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+
+        });
+
+        return conversations;
+    }
+
+
+    
 }
